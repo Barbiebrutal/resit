@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+</head>
+
+<body class="bg-gray-950">
+  <header class="flex flex-row justify-between items-center bg-gray-900/50 border-b border-gray-800">
+    <section class="p-4">
+      <a href="/" class="text-white text-3xl font-bold">GamesHub</a>
+    </section>
+    <section>
+      <nav class="flex space-x-4 p-4">
+        <a href="/" class="text-gray-300 hover:text-white">Home</a>
+        <a href="/" class="text-gray-300 hover:text-white">Games</a>
+        <a href="/checkout/index.html" class="text-gray-300 hover:text-white">Basket (<span id="basket-count">0</span>)</a>
+      </nav>
+    </section>
+
+  </header>
+
+  <section class="p-8">
+    <div class="max-w-4xl mx-auto">
+      <h1 class="text-white text-3xl font-bold mb-8">Your Basket</h1>
+
+      <div id="empty-basket" class="bg-gray-900/75 rounded-lg p-12 text-center" style="display: none;">
+        <p class="text-gray-300 text-lg mb-4">Your basket is empty</p>
+        <a href="/" class="inline-block px-6 py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700">Browse Games</a>
+      </div>
+
+      <div id="basket-content">
+        <div class="bg-gray-900/75 rounded-lg p-6 mb-6">
+          <h2 class="text-white text-xl font-bold mb-4">Items in Your Basket</h2>
+          <div id="basket-items"></div>
+          <div class="border-t border-gray-700 mt-4 pt-4">
+            <div class="flex justify-between items-center">
+              <span class="text-white text-xl font-bold">Total:</span>
+              <span id="total-price" class="text-white text-2xl font-bold"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gray-900/75 rounded-lg p-6">
+          <h2 class="text-white text-xl font-bold mb-4">Your Details</h2>
+          <form id="checkout-form" class="space-y-4">
+            <div>
+              <label class="text-gray-300 block mb-2">Name</label>
+              <input type="text" id="customer-name" required class="w-full px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700">
+            </div>
+            <div>
+              <label class="text-gray-300 block mb-2">Email</label>
+              <input type="email" id="customer-email" required class="w-full px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700">
+            </div>
+            <button type="submit" id="submit-button" class="w-full px-6 py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700">
+              Complete Purchase
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <script>
+    function GetBasket() {
+      const basket = localStorage.getItem('basket');
+      return basket ? JSON.parse(basket) : [];
+    }
+
+    function SaveBasket(basket) {
+      localStorage.setItem('basket', JSON.stringify(basket));
+    }
+
+    function UpdateBasketCount() {
+      const basket = GetBasket();
+      document.getElementById('basket-count').innerText = basket.length;
+    }
+
+    function RemoveFromBasket(gameId) {
+      let basket = GetBasket();
+      basket = basket.filter(item => item.id !== gameId);
+      SaveBasket(basket);
+      DisplayBasket();
+      UpdateBasketCount();
+    }
+
+    function CalculateTotal(basket) {
+      let total = 0;
+      basket.forEach(item => {
+        total += item.discountedPrice;
+      });
+      return total;
+    }
+
+    function DisplayBasket() {
+      const basket = GetBasket();
+      const basketItemsContainer = document.getElementById('basket-items');
+      const emptyBasket = document.getElementById('empty-basket');
+      const basketContent = document.getElementById('basket-content');
+
+      if (basket.length === 0) {
+        emptyBasket.style.display = 'block';
+        basketContent.style.display = 'none';
+        return;
+      }
+
+      emptyBasket.style.display = 'none';
+      basketContent.style.display = 'block';
+
+      basketItemsContainer.innerHTML = '';
+
+      basket.forEach(game => {
+        const itemCard = document.createElement('div');
+        itemCard.className = 'flex gap-4 mb-4 pb-4 border-b border-gray-700';
+        itemCard.innerHTML = `
+          <img src="${game.image.url}" alt="${game.image.alt}" class="w-24 h-24 rounded-lg object-cover">
+          <div class="flex-1">
+            <h3 class="text-white font-bold mb-2">${game.title}</h3>
+            <p class="text-white text-lg font-bold">$${game.discountedPrice}</p>
+          </div>
+          <button onclick="RemoveFromBasket('${game.id}')" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 h-fit">Remove</button>
+        `;
+        basketItemsContainer.appendChild(itemCard);
+      });
+
+      const total = CalculateTotal(basket);
+      document.getElementById('total-price').innerText = `$${total.toFixed(2)}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      UpdateBasketCount();
+      DisplayBasket();
+
+      document.getElementById('checkout-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const basket = GetBasket();
+        if (basket.length === 0) {
+          alert('Your basket is empty!');
+          return;
+        }
+
+        const submitButton = document.getElementById('submit-button');
+        submitButton.disabled = true;
+        submitButton.innerText = 'Processing...';
+
+        setTimeout(() => {
+          window.location.href = '/checkout/confirmation/index.html';
+        }, 500);
+      });
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GamesHub - Order Confirmation</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+</head>
+
+<body class="bg-gray-950">
+  <header class="flex flex-row justify-between items-center bg-gray-900/50 border-b border-gray-800">
+    <section class="p-4">
+      <a href="/" class="text-white text-3xl font-bold">GamesHub</a>
+    </section>
+    <section>
+      <nav class="flex space-x-4 p-4">
+        <a href="/" class="text-gray-300 hover:text-white">Home</a>
+        <a href="/" class="text-gray-300 hover:text-white">Games</a>
+      </nav>
+    </section>
+
+  </header>
+
+  <section class="p-8">
+    <div class="max-w-4xl mx-auto">
+      <div id="loading-indicator" class="text-white text-lg text-center">Loading order confirmation...</div>
+
+      <div id="confirmation-content" style="display: none;">
+        <div class="bg-gray-900/75 rounded-lg p-12 text-center mb-8">
+          <h1 class="text-white text-4xl font-bold mb-4">Order Confirmed!</h1>
+          <p class="text-gray-300 text-lg">Thank you for your purchase. Your games are ready to download.</p>
+        </div>
+
+        <div class="bg-gray-900/75 rounded-lg p-6 mb-6">
+          <h2 class="text-white text-xl font-bold mb-4">Order Summary</h2>
+          <div id="order-items"></div>
+          <div class="border-t border-gray-700 mt-4 pt-4">
+            <div class="flex justify-between items-center">
+              <span class="text-white text-xl font-bold">Total Paid:</span>
+              <span id="total-price" class="text-white text-2xl font-bold"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-4 justify-center">
+          <a href="/" class="px-6 py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700">
+            Back to Home
+          </a>
+          <a href="/" class="px-6 py-3 bg-gray-700 text-white font-bold rounded-lg hover:bg-gray-600">
+            Browse More Games
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <script>
+    function DisplayOrderConfirmation() {
+      const loadingIndicator = document.getElementById('loading-indicator');
+      const confirmationContent = document.getElementById('confirmation-content');
+      const orderItemsContainer = document.getElementById('order-items');
+
+      const basket = localStorage.getItem('basket');
+      const purchasedItems = basket ? JSON.parse(basket) : [];
+
+      if (purchasedItems.length === 0) {
+        alert('No items in order. Redirecting to home page.');
+        window.location.href = '/';
+        return;
+      }
+
+      loadingIndicator.style.display = 'none';
+      confirmationContent.style.display = 'block';
+
+      orderItemsContainer.innerHTML = '';
+      let total = 0;
+
+      purchasedItems.forEach(game => {
+        total += game.discountedPrice;
+
+        const itemCard = document.createElement('div');
+        itemCard.className = 'flex gap-4 mb-4 pb-4 border-b border-gray-700';
+        itemCard.innerHTML = `
+          <img src="${game.image.url}" alt="${game.image.alt}" class="w-24 h-24 rounded-lg object-cover">
+          <div class="flex-1">
+            <h3 class="text-white text-lg font-bold mb-2">${game.title}</h3>
+            <p class="text-gray-300 text-sm mb-2">${game.description}</p>
+            <p class="text-white text-lg font-bold">$${game.discountedPrice}</p>
+          </div>
+        `;
+        orderItemsContainer.appendChild(itemCard);
+      });
+
+      document.getElementById('total-price').innerText = `$${total.toFixed(2)}`;
+
+      localStorage.removeItem('basket');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      DisplayOrderConfirmation();
+    });
+  </script>
+</body>
+
+</html>
